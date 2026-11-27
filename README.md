@@ -1,83 +1,83 @@
 # Ink Sara Deyse — Case Study
 
-> PWA para gestão de um estúdio de tatuagem: agenda, clientes, estoque, materiais, receitas e fluxo financeiro em um só lugar. O código-fonte está em repositório privado; aqui estão o problema, as decisões e as evidências.
+> A PWA for running a tattoo studio: appointments, clients, stock, materials, recipes and cash flow in one place. The source code lives in a private repository; this page covers the problem, decisions and evidence.
 
-![Painel do estúdio](docs/dashboard-desktop.png)
+![Studio dashboard](docs/dashboard-desktop.png)
 
-## Resumo
+## Summary
 
 | | |
 |---|---|
-| **Papel** | Desenvolvedor full stack / front-end (modelo de domínio + produto) |
-| **Período** | 2026 · 22 commits · último em 22/09/2026 |
+| **Role** | Full stack / front-end developer (domain model + product) |
+| **Timeline** | 2026 · 22 commits · last update 2026-09-22 |
 | **Stack** | React 19, TypeScript, Vite 6, Tailwind 4, Firebase Auth/Firestore, PWA |
-| **Testes** | `node:test` com tsx, `tsc --noEmit`, `pnpm check` |
-| **Observabilidade** | Vercel Analytics e Speed Insights |
-| **Domínio** | Agenda, clientes, estoque, receitas, catálogo de materiais e parcelamentos |
+| **Testing** | `node:test` with tsx, `tsc --noEmit`, `pnpm check` |
+| **Observability** | Vercel Analytics and Speed Insights |
+| **Domain** | Appointments, clients, stock, recipes, material catalog and installment plans |
 
-## O problema
+## The problem
 
-Um estúdio de tatuagem precisa conciliar agenda de atendimentos, consumo de materiais, custo de insumos, receitas e parcelamentos — geralmente em planilhas e anotações soltas. A aplicação modelo esse negócio diretamente no domínio, em vez de ser um CRUD genérico.
+A tattoo studio has to reconcile appointment scheduling, material consumption, input costs, revenue and installment plans — usually across spreadsheets and loose notes. The application models that business directly in the domain instead of being a generic CRUD wrapper.
 
-## O que foi entregue
+## What was delivered
 
-- **Dashboard financeiro:** valor em estoque, itens em alerta, atendimentos do mês, receita, resultado, lucro líquido, margem operacional e receita por hora.
-- **Agenda e atendimentos** com duração em formato `H:MM`, máscaras brasileiras de data/telefone e registro de despesas/compras.
-- **Gestão de clientes** com histórico e vínculo com atendimentos.
-- **Estoque com custo ponderado por lote**, unidades extras (`gramas`, `metros`) e ajuste manual.
-- **Receitas reutilizáveis** ("material sets") com snapshot e limite de itens alinhado às regras do Firestore.
-- **Importação externa de JSON** com contratos testados.
-- **Planos de parcelamento em dinheiro** e **PWA** com branding próprio, manifest e ícones.
+- **Financial dashboard:** stock value, low-stock alerts, monthly appointments, revenue, result, net profit, operating margin and revenue per hour.
+- **Appointments** with `H:MM` durations, Brazilian date/phone masks, and expense/purchase registration.
+- **Client management** with history linked to appointments.
+- **Stock with weighted average cost per lot**, extra units (`grams`, `meters`) and manual adjustments.
+- **Reusable recipes** ("material sets") with snapshots and item limits aligned with Firestore rules.
+- **External JSON imports** with tested contracts.
+- **Cash installment plans** and a **PWA** with custom branding, manifest and icons.
 
-## Arquitetura
+## Architecture
 
-| Camada | Decisão | Por quê |
+| Layer | Decision | Why |
 |---|---|---|
-| Interface | React 19 + Vite + Tailwind 4 | Renderização rápida e tema visual consistente com a identidade do estúdio |
-| Domínio | Módulos puros em `src/domain/` (`studio-domain`, `appointment-draft`, `external-import`) | Regras de negócio testáveis sem depender da UI ou do Firebase |
-| Persistência | Firebase Auth + Firestore, com regras versionadas | Sincronização em tempo real e controle de acesso por usuário |
-| Offline | PWA com service worker e assets de branding | Uso em estúdio, inclusive com conexão instável |
-| Qualidade | `pnpm check` = lint + testes + build | Um comando para validar a mudança antes do commit |
+| Interface | React 19 + Vite + Tailwind 4 | Fast rendering and a visual language consistent with the studio's identity |
+| Domain | Pure modules in `src/domain/` (`studio-domain`, `appointment-draft`, `external-import`) | Business rules testable without the UI or Firebase |
+| Persistence | Firebase Auth + Firestore with versioned rules | Real-time sync and per-user access control |
+| Offline | PWA with service worker and branded assets | Usable in the studio, even with an unstable connection |
+| Quality | `pnpm check` = lint + tests + build | One command validates a change before commit |
 
-## Testes e contratos
+## Tests and contracts
 
-A suíte cobre os pontos onde o domínio é mais frágil:
+The suite covers the most fragile parts of the domain:
 
-- `payments.test.ts` — parcelamentos e cálculo de receita.
-- `appointment-draft.test.ts` — rascunho de agendamento e duração `H:MM`.
-- `studio-domain.test.ts` — regras de estoque e indicadores.
-- `external-import.test.ts` — contrato de importação JSON.
-- `formatters.test.ts` — máscaras e formatação pt-BR.
-- `firestore-contract.test.ts` — alinhamento entre código e regras do Firestore.
-- `pwa-assets.test.ts` — presença de manifest, ícones e branding.
+- `payments.test.ts` — installments and revenue calculations.
+- `appointment-draft.test.ts` — appointment drafts and `H:MM` durations.
+- `studio-domain.test.ts` — stock rules and indicators.
+- `external-import.test.ts` — JSON import contract.
+- `formatters.test.ts` — pt-BR masks and formatting.
+- `firestore-contract.test.ts` — alignment between code and Firestore rules.
+- `pwa-assets.test.ts` — presence of manifest, icons and branding.
 
-## Decisões que valem destaque
+## Decisions worth highlighting
 
-1. **Domínio separado da interface:** as regras de custo e agendamento vivem em módulos puros, o que permitiu testar cálculo de custo ponderado sem subir o app.
-2. **Regras do Firestore como contrato:** limites de itens e snapshots de receita são validados por teste, evitando divergência entre cliente e servidor.
-3. **Máscaras e formatação pt-BR tratadas como produto**, não como detalhe — telefone, moeda e duração afetam diretamente a operação do estúdio.
-4. **PWA com identidade visual própria**, incluindo `social-preview`, favicon e ícones maskable.
+1. **Domain separated from the UI:** costing and scheduling rules live in pure modules, which made weighted average cost testable without booting the app.
+2. **Firestore rules as a contract:** item limits and recipe snapshots are covered by tests, preventing client/server drift.
+3. **pt-BR masks and formatting treated as product work**, not a detail — phone, currency and duration directly affect studio operations.
+4. **PWA with its own visual identity**, including social preview, favicon and maskable icons.
 
-## Evidências
+## Evidence
 
 <table>
   <tr>
-    <td><img src="docs/dashboard-desktop.png" width="100%" alt="Painel do estúdio"></td>
-    <td><img src="docs/social-preview.png" width="100%" alt="Preview social do PWA"></td>
+    <td><img src="docs/dashboard-desktop.png" width="100%" alt="Studio dashboard"></td>
+    <td><img src="docs/social-preview.png" width="100%" alt="PWA social preview"></td>
   </tr>
 </table>
 
-## Números
+## Numbers
 
-| Métrica | Valor |
+| Metric | Value |
 |---|---|
 | Commits | 22 |
-| Última entrega | 22/09/2026 |
-| Testes de domínio/contrato | 7 arquivos |
-| Stack principal | React 19, TypeScript, Firebase, PWA |
+| Last delivery | 2026-09-22 |
+| Domain/contract test files | 7 |
+| Core stack | React 19, TypeScript, Firebase, PWA |
 
-## Sobre o código
+## About the code
 
-O repositório original é privado por envolver dados e regras de um negócio real em operação. Este case study mostra o que pode ser compartilhado com segurança: modelagem, decisões, contratos e interface.
+The original repository is private because it contains data and rules for a live business. This case study shares only what can be shared safely: modeling, decisions, contracts and interface.
 
-**Autor:** Lucas Ries · [LinkedIn](https://www.linkedin.com/in/lucas-ries/) · [GitHub](https://github.com/LucasRies)
+**Author:** Lucas Ries · [LinkedIn](https://www.linkedin.com/in/lucas-ries/) · [GitHub](https://github.com/LucasRies)
